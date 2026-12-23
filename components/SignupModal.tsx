@@ -93,7 +93,7 @@ const SignupModal: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<AuthField, string>>>({});
   // The typed email already has an account: offer the way back in instead
   // of a dead end.
-  const [emailTaken, setEmailTaken] = useState(false);
+  const [taken, setTaken] = useState<"email" | "phone" | null>(null);
 
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -176,7 +176,7 @@ const SignupModal: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setEmailTaken(false);
+    setTaken(null);
 
     // Split the full name into first/last — the register endpoint wants both,
     // each ≥2 chars (mirrors the merchant-hub register schema).
@@ -189,7 +189,7 @@ const SignupModal: React.FC = () => {
     const waE164 = waSame ? null : toE164(waPhone);
     const errors: Partial<Record<AuthField, string>> = {};
     if (firstName.length < 2 || lastName.length < 2) errors.name = fieldErrorMessage("name", isAr);
-    if (!EMAIL_SHAPE.test(email.trim())) errors.email = fieldErrorMessage("email", isAr);
+    if (email.trim() && !EMAIL_SHAPE.test(email.trim())) errors.email = fieldErrorMessage("email", isAr);
     if (!e164 || (!waSame && !waE164)) errors.phone = fieldErrorMessage("phone", isAr);
     if (!PASSWORD_RULES.every((r) => r.ok(password))) errors.password = fieldErrorMessage("password", isAr);
     setFieldErrors(errors);
@@ -198,7 +198,7 @@ const SignupModal: React.FC = () => {
     setLoading(true);
     try {
       const res = await register({
-        email: email.trim(),
+        email: email.trim() || undefined,
         password,
         first_name: firstName,
         last_name: lastName,
@@ -269,7 +269,9 @@ const SignupModal: React.FC = () => {
       track("signup_failed", { reason: code, plan_intent: planIntent ?? null });
       const message = authErrorMessage(err, isAr);
       if (err instanceof AuthError && err.field) {
-        setEmailTaken(code === "EMAIL_ALREADY_REGISTERED");
+        setTaken(
+          code === "EMAIL_ALREADY_REGISTERED" ? "email" : code === "PHONE_ALREADY_REGISTERED" ? "phone" : null,
+        );
         setFieldErrors({ [err.field]: message });
       } else {
         setError(message);
@@ -317,7 +319,7 @@ const SignupModal: React.FC = () => {
           </h2>
           <p className="prose-body-sm text-cream/70 mt-2">
             {isAr
-              ? "الاسم والإيميل والموبايل والباسورد، وخلاص. من غير فيزا ومن غير مكالمات مبيعات."
+              ? "الاسم والموبايل والباسورد، وخلاص. من غير فيزا ومن غير مكالمات مبيعات."
               : "Sign up in under a minute and start selling — free, no card."}
           </p>
           <TrialAfterLine isAr={isAr} />
@@ -403,10 +405,10 @@ const SignupModal: React.FC = () => {
           </div>
           <div>
             <label htmlFor="signup-email" className={LABEL}>
-              {isAr ? "الإيميل" : "Email"}
+              {isAr ? "الإيميل (اختياري)" : "Email (optional)"}
             </label>
             <input
-              {...fieldProps("email")}
+              {...fieldProps("email", "signup-email-hint")}
               type="email"
               autoComplete="email"
               value={email}
@@ -417,7 +419,12 @@ const SignupModal: React.FC = () => {
               dir="ltr"
             />
             {fieldError("email")}
-            {emailTaken && (
+            <p id="signup-email-hint" className="mt-1.5 font-mono text-[10px] text-cream/45 leading-relaxed">
+              {isAr
+                ? "معندكش إيميل؟ سيبه فاضي وادخل برقم موبايلك."
+                : "No email? Leave it empty and sign in with your mobile number."}
+            </p>
+            {taken === "email" && (
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -453,6 +460,15 @@ const SignupModal: React.FC = () => {
               dir="ltr"
             />
             {fieldError("phone")}
+            {taken === "phone" && (
+              <button
+                type="button"
+                onClick={() => goToLogin("login")}
+                className="mt-2 h-9 px-3 rounded-[4px] bg-saffron text-ink text-xs font-semibold hover:bg-saffron/90 transition-colors"
+              >
+                {isAr ? "سجّل دخول" : "Log in"}
+              </button>
+            )}
             <p id="signup-phone-hint" className="mt-1.5 font-mono text-[10px] text-cream/45 leading-relaxed">
               {isAr
                 ? "علشان نبعتلك تنبيهات المتجر ونساعدك على واتساب."

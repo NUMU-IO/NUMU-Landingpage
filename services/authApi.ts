@@ -42,7 +42,8 @@ export interface AuthResponse {
 }
 
 export interface RegisterData {
-  email: string;
+  /** Left out by a merchant with no email: the account signs in by phone. */
+  email?: string;
   password: string;
   first_name: string;
   last_name: string;
@@ -106,7 +107,9 @@ function toAuthError(status: number, errBody: any): AuthError {
     FIELD_BY_API_FIELD[apiField] ??
     (error.code === "EMAIL_ALREADY_REGISTERED"
       ? "email"
-      : /^password/i.test(String(error.message ?? ""))
+      : error.code === "PHONE_ALREADY_REGISTERED"
+        ? "phone"
+        : /^password/i.test(String(error.message ?? ""))
         ? "password"
         : undefined);
   return new AuthError(error.code, field, error.details?.retry_after);
@@ -148,6 +151,8 @@ export function authErrorMessage(err: unknown, isAr: boolean): string {
       ]);
     case "EMAIL_ALREADY_REGISTERED":
       return pick(["الإيميل ده عليه حساب بالفعل.", "This email already has an account."]);
+    case "PHONE_ALREADY_REGISTERED":
+      return pick(["الرقم ده عليه حساب بالفعل. سجّل دخول بيه.", "This number already has an account. Log in with it."]);
     case "AUTHENTICATION_ERROR":
       return pick(["الإيميل أو الباسورد غلط.", "Wrong email or password."]);
     case "ACCOUNT_LOCKED": {
