@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { PageClose, PageSection, PageShell } from '../components/redesign/PageShell';
 import { PrimaryCta, useBi } from '../components/redesign/ui';
 import type { Bi } from '../components/redesign/copy';
+import { useStarterPrice, useTrialMeta } from '../lib/pricingFacts';
 
 interface Alternative {
   name: string;
@@ -18,17 +19,19 @@ export const alternatives: Alternative[] = [
   { name: 'Zid', slug: 'numu-vs-zid-egypt', official: 'https://zid.sa/', summary: { ar: 'منصة تجارة إلكترونية عربية بمنظومة حلول للتجار.', en: 'An Arabic e-commerce platform with an ecosystem of merchant solutions.' } },
 ];
 
-const rows: { criterion: Bi; numu: Bi }[] = [
+const rowsFor = (starter: number, days: number): { criterion: Bi; numu: Bi }[] => [
   { criterion: { ar: 'السوق الأساسي', en: 'Primary market' }, numu: { ar: 'مصر، بواجهة عربية من الأساس', en: 'Egypt, with Arabic-first storefronts' } },
-  { criterion: { ar: 'السعر', en: 'Price' }, numu: { ar: 'ستارتر من 250 جنيه مصري شهريًا', en: 'Starter from 250 EGP/month' } },
+  { criterion: { ar: 'السعر', en: 'Price' }, numu: { ar: `ستارتر من ${starter} جنيه مصري شهريًا`, en: `Starter from ${starter} EGP/month` } },
   { criterion: { ar: 'حد الأوردرات', en: 'Order limit' }, numu: { ar: 'بلا حدود على الباقات التجارية', en: 'Unlimited on commercial plans' } },
-  { criterion: { ar: 'التجربة', en: 'Trial' }, numu: { ar: '14 يوم من غير بطاقة', en: '14 days without a credit card' } },
+  { criterion: { ar: 'التجربة', en: 'Trial' }, numu: { ar: `${days} يوم من غير بطاقة`, en: `${days} days without a credit card` } },
   { criterion: { ar: 'تكاملات مصر', en: 'Egypt integrations' }, numu: { ar: 'Paymob وفوري وKashier وفواتيرك وإنستاباي والمحافظ، وبوسطة ومايلرز وJ&T، وETA', en: 'Paymob, Fawry, Kashier, Fawaterak, InstaPay and wallets; Bosta, Mylerz and J&T; ETA' } },
 ];
 
 const ComparisonPage: React.FC = () => {
   const { slug } = useParams();
   const { b, lang, isAr } = useBi();
+  const starter = useStarterPrice();
+  const { days } = useTrialMeta();
   const alternative = alternatives.find((item) => item.slug === slug);
   if (!alternative) return <Navigate to={`/${lang}/404`} replace />;
 
@@ -46,7 +49,7 @@ const ComparisonPage: React.FC = () => {
           <div className="grid grid-cols-[1fr_1fr_1fr] bg-navy p-4 text-cream font-semibold">
             <span>{isAr ? 'المعيار' : 'Criterion'}</span><span>NUMU</span><span>{alternative.name}</span>
           </div>
-          {rows.map((row) => (
+          {rowsFor(starter, days).map((row) => (
             <div key={b(row.criterion)} className="grid grid-cols-[1fr_1fr_1fr] gap-3 border-t border-ink/10 p-4 text-sm">
               <strong>{b(row.criterion)}</strong><span>{b(row.numu)}</span><span>{isAr ? 'راجعه على الموقع الرسمي' : 'Verify on the official site'}</span>
             </div>

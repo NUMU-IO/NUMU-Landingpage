@@ -311,7 +311,6 @@ const PricingPlans: React.FC = () => {
           '@type': 'Offer',
           price: String(p.price_monthly),
           priceCurrency: p.currency || 'EGP',
-          priceValidUntil: '2026-12-31',
           availability: 'https://schema.org/InStock',
           url: 'https://numueg.app/pricing',
         },

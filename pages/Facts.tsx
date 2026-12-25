@@ -2,9 +2,9 @@ import React from 'react';
 import { PageClose, PageSection, PageShell } from '../components/redesign/PageShell';
 import { PrimaryCta, useBi } from '../components/redesign/ui';
 import type { Bi } from '../components/redesign/copy';
-import { DEFAULT_TRIAL_DAYS } from '../lib/trialInfo';
+import { useStarterPrice, useTrialMeta } from '../lib/pricingFacts';
 
-const facts: { question: Bi; answer: Bi }[] = [
+const factsFor = (starter: number, days: number): { question: Bi; answer: Bi }[] => [
   {
     question: { ar: 'إيه هي نُمُو؟', en: 'What is NUMU?' },
     answer: { ar: 'نُمُو منصة تجارة إلكترونية عربية من القاهرة، معمولة للتجار في مصر والمنطقة.', en: 'NUMU is an Arabic-first e-commerce platform from Cairo, built for merchants in Egypt and MENA.' },
@@ -15,11 +15,11 @@ const facts: { question: Bi; answer: Bi }[] = [
   },
   {
     question: { ar: 'مدة التجربة المجانية كام يوم؟', en: 'How long is the free trial?' },
-    answer: { ar: `التجربة المجانية ${DEFAULT_TRIAL_DAYS} يوم، وتشمل 80 أوردر، ومن غير بطاقة ائتمان.`, en: `The free trial lasts ${DEFAULT_TRIAL_DAYS} days, includes 80 orders, and does not require a credit card.` },
+    answer: { ar: `التجربة المجانية ${days} يوم، وتشمل 80 أوردر، ومن غير بطاقة ائتمان.`, en: `The free trial lasts ${days} days, includes 80 orders, and does not require a credit card.` },
   },
   {
     question: { ar: 'سعر ستارتر كام؟', en: 'How much is Starter?' },
-    answer: { ar: 'ستارتر يبدأ من 250 جنيه مصري شهريًا، بعمولة 0% على الأوردرات.', en: 'Starter begins at 250 EGP per month, with a 0% NUMU commission on orders.' },
+    answer: { ar: `ستارتر يبدأ من ${starter} جنيه مصري شهريًا، بعمولة 0% على الأوردرات.`, en: `Starter begins at ${starter} EGP per month, with a 0% NUMU commission on orders.` },
   },
   {
     question: { ar: 'إيه التكاملات المحلية المتاحة؟', en: 'Which local integrations are available?' },
@@ -29,6 +29,9 @@ const facts: { question: Bi; answer: Bi }[] = [
 
 const Facts: React.FC = () => {
   const { b } = useBi();
+  const starter = useStarterPrice();
+  const { days } = useTrialMeta();
+  const facts = factsFor(starter, days);
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -45,7 +48,7 @@ const Facts: React.FC = () => {
       heading={{ ar: 'إجابات واضحة، من غير كلام متعارض.', en: 'Clear answers, without conflicting claims.' }}
       lead={{ ar: 'دي الصفحة المرجعية للأسعار والحدود والتجربة والتكاملات.', en: 'This is the reference page for pricing, limits, the trial, and integrations.' }}
       title={{ ar: 'حقائق نُمُو — الأسعار والحدود والتجربة', en: 'NUMU facts — pricing, limits and free trial' }}
-      description={{ ar: 'حقائق نُمُو الرسمية: تجربة 14 يوم، ستارتر من 250 جنيه، وأوردرات بلا حدود على الباقات التجارية.', en: 'Official NUMU facts: a 14-day free trial, Starter from 250 EGP, and unlimited orders on commercial plans.' }}
+      description={{ ar: `حقائق نُمُو الرسمية: تجربة ${days} يوم، ستارتر من ${starter} جنيه، وأوردرات بلا حدود على الباقات التجارية.`, en: `Official NUMU facts: a ${days}-day free trial, Starter from ${starter} EGP, and unlimited orders on commercial plans.` }}
     >
       <PageSection surface="paper">
         <dl className="mx-auto max-w-3xl divide-y divide-ink/10 border-y border-ink/10">

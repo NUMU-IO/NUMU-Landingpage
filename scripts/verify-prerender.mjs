@@ -123,9 +123,11 @@ for (const locale of ['ar', 'en']) {
   if (!pricing.includes(expected)) {
     errors.push(`/${locale}/pricing: static copy does not state the ${trialDays}-day trial (looked for "${expected}")`);
   }
-  const starter = pricing.match(/Starter[\s\S]{0,5000}?(?:Pro|Enterprise)/i)?.[0] ?? '';
-  if (/50\s+(orders?|طلبات|اوردر|أوردر)/i.test(starter)) {
-    errors.push(`/${locale}/pricing: Starter still advertises a 50-order limit`);
+  if (/\b50 (orders\/month|أوردر شهري)/.test(pricing)) {
+    errors.push(
+      `/${locale}/pricing: a plan advertises a 50-order limit. The cards print what admin has: ` +
+        'set Starter\'s orders per month to unlimited in admin (Features & plans), then rebuild',
+    );
   }
 }
 

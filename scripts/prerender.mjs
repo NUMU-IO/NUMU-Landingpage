@@ -60,6 +60,15 @@ async function fetchJsonForPage(url) {
   return await apiCache.get(url);
 }
 
+// Starter's price for copy no React component renders: the structured data below
+// and llms.txt. Same cached response the pages get, so one build quotes one price.
+const starterPrice = await fetchJsonForPage(`${API_ORIGIN}/api/v1/public/pricing-plans`)
+  .then((body) => JSON.parse(body).data.plans.find((p) => p.key === 'starter').price_monthly)
+  .catch((err) => {
+    console.warn(`::warning::pricing-plans unreachable, static copy says 250 EGP: ${err.message}`);
+    return 250;
+  });
+
 /** The free tools, as [path, name] — kept in one place so /tools's ItemList and
  *  each tool's own WebApplication block can't drift apart. Adding a tool here
  *  gets it prerendered and schema'd; it still needs a route in App.tsx, a card
@@ -204,13 +213,13 @@ const BASE_ROUTES = [
           {
             '@type': 'Offer',
             name: 'Starter',
-            price: '250',
+            price: String(starterPrice),
             priceCurrency: 'EGP',
             availability: 'https://schema.org/InStock',
             url: `${SITE}/pricing`,
             priceSpecification: {
               '@type': 'UnitPriceSpecification',
-              price: '250',
+              price: String(starterPrice),
               priceCurrency: 'EGP',
               unitText: 'MONTH',
             },
@@ -775,6 +784,12 @@ async function main() {
     'utf-8',
   );
   writeFileSync(join(DIST, 'sitemap.xml'), sitemapXml(ROUTES), 'utf-8');
+  const llms = join(DIST, 'llms.txt');
+  writeFileSync(
+    llms,
+    readFileSync(llms, 'utf-8').replace(/Starter from \d+ EGP/, `Starter from ${starterPrice} EGP`),
+    'utf-8',
+  );
   writeFileSync(
     join(DIST, 'release.json'),
     `${JSON.stringify({ sha: RELEASE_SHA })}\n`,
