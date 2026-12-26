@@ -123,10 +123,12 @@ for (const locale of ['ar', 'en']) {
   if (!pricing.includes(expected)) {
     errors.push(`/${locale}/pricing: static copy does not state the ${trialDays}-day trial (looked for "${expected}")`);
   }
-  if (/\b50 (orders\/month|أوردر شهري)/.test(pricing)) {
+  const cap = /[\d,]+ (orders\/month|أوردر شهري)/.exec(pricing)?.[0];
+  if (cap) {
     errors.push(
-      `/${locale}/pricing: a plan advertises a 50-order limit. The cards print what admin has: ` +
-        'set Starter\'s orders per month to unlimited in admin (Features & plans), then rebuild',
+      `/${locale}/pricing: a plan card says "${cap}", but the facts page, the comparison pages, llms.txt and index.html ` +
+        'say every plan takes unlimited orders. The cards print what admin has: set that plan\'s orders per month to ' +
+        'unlimited in admin (Features & plans), then rebuild',
     );
   }
 }

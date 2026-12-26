@@ -11,11 +11,11 @@ const factsFor = (starter: number, days: number): { question: Bi; answer: Bi }[]
   },
   {
     question: { ar: 'هل نُمُو بتحط حد للأوردرات؟', en: 'Does NUMU limit orders?' },
-    answer: { ar: 'لا. باقات ستارتر وبرو وإنتربرايز وادفع وأنت تنمو تستقبل أوردرات بلا حدود. رقم 50 أوردر القديم لا يخص باقة ستارتر.', en: 'No. Starter, Pro, Enterprise, and Pay as you Grow accept unlimited orders. The old 50-order figure does not apply to Starter.' },
+    answer: { ar: 'لا. باقات ستارتر وبرو وإنتربرايز وادفع وأنت تنمو، والتجربة المجانية كمان، تستقبل أوردرات بلا حدود. رقم 50 أوردر القديم لا يخص باقة ستارتر.', en: 'No. Starter, Pro, Enterprise, Pay as you Grow, and the free trial accept unlimited orders. The old 50-order figure does not apply to Starter.' },
   },
   {
     question: { ar: 'مدة التجربة المجانية كام يوم؟', en: 'How long is the free trial?' },
-    answer: { ar: `التجربة المجانية ${days} يوم، وتشمل 80 أوردر، ومن غير بطاقة ائتمان.`, en: `The free trial lasts ${days} days, includes 80 orders, and does not require a credit card.` },
+    answer: { ar: `التجربة المجانية ${days} يوم، من غير حد للأوردرات، ومن غير بطاقة ائتمان.`, en: `The free trial lasts ${days} days, has no order limit, and does not require a credit card.` },
   },
   {
     question: { ar: 'سعر ستارتر كام؟', en: 'How much is Starter?' },
